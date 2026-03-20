@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Adaptive Goal Tracker</title>
+<meta name="description" content="Track goals with danger zone analysis, consistency scoring, and performance monitoring." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --surface3: #22222f;
+    --border: #2a2a3a;
+    --text: #e8e8f0;
+    --text-muted: #7070a0;
+    --text-dim: #4a4a6a;
+    --safe: #22c55e;
+    --safe-bg: rgba(34,197,94,0.08);
+    --safe-border: rgba(34,197,94,0.25);
+    --warning: #f97316;
+    --warning-bg: rgba(249,115,22,0.08);
+    --warning-border: rgba(249,115,22,0.25);
+    --danger: #ef4444;
+    --danger-bg: rgba(239,68,68,0.08);
+    --danger-border: rgba(239,68,68,0.25);
+    --accent: #6366f1;
+    --accent2: #8b5cf6;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* NAV */
+  nav {
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-brand {
+    font-size: 1.1rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.5px;
+  }
+  .nav-tabs { display: flex; gap: 4px; }
+  .nav-tab {
+    padding: 6px 16px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .nav-tab:hover { background: var(--surface2); color: var(--text); }
+  .nav-tab.active { background: var(--surface2); color: var(--text); }
+
+  /* LAYOUT */
+  .container { max-width: 1280px; margin: 0 auto; padding: 2rem; }
+
+  /* SCORE BANNER */
+  .score-banner {
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem;
+    margin-bottom: 2rem;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 2rem;
+    align-items: center;
+  }
+  .score-circle {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid var(--accent);
+    background: radial-gradient(circle, rgba(99,102,241,0.1), transparent);
+    position: relative;
+  }
+  .score-number {
+    font-size: 2rem;
+    font-weight: 900;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .score-label { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+  .score-info h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem; }
+  .score-info p { color: var(--text-muted); font-size: 0.875rem; }
+  .score-band {
+    padding: 8px 20px;
+    border-radius: 100px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .band-excellent { background: var(--safe-bg); color: var(--safe); border: 1px solid var(--safe-border); }
+  .band-stable { background: rgba(99,102,241,0.1); color: var(--accent); border: 1px solid rgba(99,102,241,0.3); }
+  .band-at-risk { background: var(--warning-bg); color: var(--warning); border: 1px solid var(--warning-border); }
+  .band-critical { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+
+  /* ALERTS */
+  .alerts-section { margin-bottom: 2rem; }
+  .alert-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-sm);
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .alert-danger { background: var(--danger-bg); border: 1px solid var(--danger-border); color: #fca5a5; }
+  .alert-warning { background: var(--warning-bg); border: 1px solid var(--warning-border); color: #fdba74; }
+  .alert-icon { font-size: 1rem; flex-shrink: 0; }
+
+  /* HEATMAP */
+  .heatmap-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+  .card-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 1rem;
+  }
+  .heatmap-grid {
+    display: grid;
+    grid-template-rows: repeat(7, 10px);
+    grid-auto-flow: column;
+    gap: 2px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .heatmap-cell {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: var(--surface3);
+    transition: transform 0.1s;
+    cursor: default;
+  }
+  .heatmap-cell:hover { transform: scale(1.4); }
+  .heat-1 { background: #166534; }
+  .heat-2 { background: #15803d; }
+  .heat-3 { background: #16a34a; }
+  .heat-4 { background: #22c55e; }
+
+  /* GRID */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+  @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+
+  /* FORM */
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    position: sticky;
+    top: 80px;
+  }
+  .form-title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .form-group { margin-bottom: 1rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.375rem;
+  }
+  input, select, textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.625rem 0.875rem;
+    color: var(--text);
+    font-size: 0.875rem;
+    font-family: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+  }
+  select option { background: var(--surface2); }
+  .btn {
+    width: 100%;
+    padding: 0.75rem;
+    border-radius: var(--radius-sm);
+    border: none;
+    font-size: 0.875rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+    letter-spacing: 0.25px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+  }
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(99,102,241,0.4); }
+  .btn-sm {
+    width: auto;
+    padding: 0.4rem 1rem;
+    font-size: 0.8rem;
+  }
+  .btn-ghost {
+    background: var(--surface3);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { color: var(--text); background: var(--surface2); }
+
+  /* GOALS */
+  .goals-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+  .goals-header h2 { font-size: 1.1rem; font-weight: 700; }
+  .goal-count {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 2px 10px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+  .goals-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+  }
+
+  /* GOAL CARD */
+  .goal-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    transition: border-color 0.2s, transform 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .goal-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .goal-card.safe { border-color: var(--safe-border); }
+  .goal-card.safe::before { background: var(--safe); }
+  .goal-card.warning { border-color: var(--warning-border); }
+  .goal-card.warning::before { background: var(--warning); }
+  .goal-card.danger { border-color: var(--danger-border); }
+  .goal-card.danger::before { background: var(--danger); }
+  .goal-card:hover { transform: translateY(-2px); }
+
+  .goal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+  .goal-title { font-size: 1rem; font-weight: 700; margin-bottom: 0.25rem; }
+  .goal-meta { font-size: 0.75rem; color: var(--text-muted); }
+  .zone-badge {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 100px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+  .zone-safe { background: var(--safe-bg); color: var(--safe); border: 1px solid var(--safe-border); }
+  .zone-warning { background: var(--warning-bg); color: var(--warning); border: 1px solid var(--warning-border); }
+  .zone-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+
+  .progress-section { margin-bottom: 1rem; }
+  .progress-row { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.375rem; }
+  .progress-bar-bg {
+    height: 6px;
+    background: var(--surface3);
+    border-radius: 100px;
+    overflow: hidden;
+    margin-bottom: 0.375rem;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 100px;
+    transition: width 0.5s ease;
+  }
+  .fill-safe { background: linear-gradient(90deg, #16a34a, #22c55e); }
+  .fill-warning { background: linear-gradient(90deg, #ea580c, #f97316); }
+  .fill-danger { background: linear-gradient(90deg, #dc2626, #ef4444); }
+  .expected-line-row { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-dim); }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .stat-box {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem;
+    text-align: center;
+  }
+  .stat-value { font-size: 0.9rem; font-weight: 700; }
+  .stat-label { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .log-form {
+    border-top: 1px solid var(--border);
+    padding-top: 0.875rem;
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-end;
+  }
+  .log-form .form-group { margin-bottom: 0; flex: 1; }
+  .log-form label { font-size: 0.65rem; }
+  .log-form input { padding: 0.4rem 0.6rem; font-size: 0.8rem; }
+
+  .delete-btn {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: color 0.2s, background 0.2s;
+    line-height: 1;
+  }
+  .delete-btn:hover { color: var(--danger); background: var(--danger-bg); }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--text-muted);
+  }
+  .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+  .empty-state h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text); }
+  .empty-state p { font-size: 0.875rem; }
+
+  /* TABS CONTENT */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ANALYTICS */
+  .analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .analytics-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+  }
+  .analytics-card h3 { font-size: 0.875rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1rem; }
+  .big-number { font-size: 2.5rem; font-weight: 900; line-height: 1; }
+  .big-number.safe-color { color: var(--safe); }
+  .big-number.warning-color { color: var(--warning); }
+  .big-number.danger-color { color: var(--danger); }
+  .big-number.accent-color { color: var(--accent); }
+
+  /* CHART BARS */
+  .bar-chart { display: flex; align-items: flex-end; gap: 4px; height: 80px; }
+  .bar {
+    flex: 1;
+    border-radius: 4px 4px 0 0;
+    min-height: 4px;
+    transition: height 0.3s;
+    position: relative;
+  }
+  .bar-label { font-size: 0.6rem; color: var(--text-dim); text-align: center; margin-top: 4px; }
+
+  /* REFLECTION */
+  .reflection-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .reflection-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 1rem; }
+  textarea { resize: vertical; min-height: 80px; }
+  .reflection-history { margin-top: 1.5rem; }
+  .reflection-entry {
+    border-left: 2px solid var(--accent);
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.75rem;
+    background: var(--surface2);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+  .reflection-date { font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.5rem; }
+
+  /* ANIMATIONS */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .goal-card { animation: fadeIn 0.3s ease; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--surface); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">⚡ GoalTracker</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showTab('dashboard')">Dashboard</button>
+    <button class="nav-tab" onclick="showTab('analytics')">Analytics</button>
+    <button class="nav-tab" onclick="showTab('reflection')">Reflection</button>
+  </div>
+</nav>
+
+<!-- DASHBOARD TAB -->
+<div id="tab-dashboard" class="tab-content active">
+<div class="container">
+
+  <!-- Score Banner -->
+  <div class="score-banner" id="score-banner">
+    <div class="score-circle">
+      <div class="score-number" id="overall-score">0</div>
+      <div class="score-label">Score</div>
+    </div>
+    <div class="score-info">
+      <h2 id="score-headline">No goals yet</h2>
+      <p id="score-subtext">Add your first goal to start tracking performance.</p>
+    </div>
+    <div id="score-band" class="score-band band-stable">—</div>
+  </div>
+
+  <!-- Alerts -->
+  <div class="alerts-section" id="alerts-section"></div>
+
+  <!-- Heatmap -->
+  <div class="heatmap-card">
+    <div class="card-title">📅 Yearly Activity</div>
+    <div class="heatmap-grid" id="heatmap-grid"></div>
+  </div>
+
+  <!-- Main Grid -->
+  <div class="main-grid">
+    <!-- Form -->
+    <div class="form-card">
+      <div class="form-title">🎯 New Goal</div>
+      <form id="goal-form" onsubmit="addGoal(event)">
+        <div class="form-group">
+          <label>Title</label>
+          <input type="text" id="f-title" placeholder="e.g. Read 20 Books" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Category</label>
+            <select id="f-category">
+              <option>Health</option>
+              <option>Learning</option>
+              <option>Work</option>
+              <option>Finance</option>
+              <option>Fitness</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Priority</label>
+            <select id="f-priority">
+              <option value="HIGH">🔴 High</option>
+              <option value="MEDIUM" selected>🟡 Medium</option>
+              <option value="LOW">🟢 Low</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Target Value</label>
+            <input type="number" id="f-target" placeholder="100" min="0.1" step="any" required />
+          </div>
+          <div class="form-group">
+            <label>Unit</label>
+            <input type="text" id="f-unit" placeholder="hours / pages" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Start Date</label>
+            <input type="date" id="f-start" required />
+          </div>
+          <div class="form-group">
+            <label>End Date</label>
+            <input type="date" id="f-end" required />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">+ Create Goal</button>
+      </form>
+    </div>
+
+    <!-- Goals List -->
+    <div>
+      <div class="goals-header">
+        <h2>Your Goals</h2>
+        <span class="goal-count" id="goal-count">0 goals</span>
+      </div>
+      <div class="goals-grid" id="goals-grid">
+        <div class="empty-state" style="grid-column:1/-1">
+          <div class="empty-icon">🎯</div>
+          <h3>No goals yet</h3>
+          <p>Create your first goal using the form on the left.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ANALYTICS TAB -->
+<div id="tab-analytics" class="tab-content">
+<div class="container">
+  <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1.5rem;">📊 Analytics</h2>
+  <div class="analytics-grid" id="analytics-grid">
+    <div class="analytics-card">
+      <h3>Total Goals</h3>
+      <div class="big-number accent-color" id="a-total">0</div>
+    </div>
+    <div class="analytics-card">
+      <h3>Safe Zone</h3>
+      <div class="big-number safe-color" id="a-safe">0</div>
+    </div>
+    <div class="analytics-card">
+      <h3>Warning Zone</h3>
+      <div class="big-number warning-color" id="a-warning">0</div>
+    </div>
+    <div class="analytics-card">
+      <h3>Danger Zone</h3>
+      <div class="big-number danger-color" id="a-danger">0</div>
+    </div>
+    <div class="analytics-card">
+      <h3>Avg Consistency</h3>
+      <div class="big-number accent-color" id="a-consistency">0%</div>
+    </div>
+    <div class="analytics-card">
+      <h3>Overall Score</h3>
+      <div class="big-number accent-color" id="a-score">0</div>
+    </div>
+  </div>
+  <div class="analytics-card" style="margin-bottom:1.5rem;">
+    <h3>Goal Progress Comparison</h3>
+    <div id="bar-chart-container" style="margin-top:1rem;"></div>
+  </div>
+</div>
+</div>
+
+<!-- REFLECTION TAB -->
+<div id="tab-reflection" class="tab-content">
+<div class="container">
+  <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1.5rem;">🪞 Weekly Reflection</h2>
+  <div class="reflection-card">
+    <h3>This Week's Reflection</h3>
+    <div class="form-group">
+      <label>What worked well?</label>
+      <textarea id="r-worked" placeholder="Things that went well this week..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>What didn't work?</label>
+      <textarea id="r-notwork" placeholder="Challenges and obstacles..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Main distraction</label>
+      <textarea id="r-distraction" placeholder="What pulled you off track?"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Strategy adjustment</label>
+      <textarea id="r-strategy" placeholder="How will you adjust next week?"></textarea>
+    </div>
+    <button class="btn btn-primary" onclick="saveReflection()" style="width:auto;padding:0.75rem 2rem;">Save Reflection</button>
+  </div>
+  <div class="reflection-history" id="reflection-history"></div>
+</div>
+</div>
+
+<script>
+// ─── DATA LAYER ───────────────────────────────────────────────────────────────
+const GOALS_KEY = 'agpm_goals';
+const LOGS_KEY  = 'agpm_logs';
+const REFL_KEY  = 'agpm_reflections';
+
+function loadGoals()       { return JSON.parse(localStorage.getItem(GOALS_KEY) || '[]'); }
+function saveGoals(g)      { localStorage.setItem(GOALS_KEY, JSON.stringify(g)); }
+function loadLogs()        { return JSON.parse(localStorage.getItem(LOGS_KEY)  || '{}'); }
+function saveLogs(l)       { localStorage.setItem(LOGS_KEY, JSON.stringify(l)); }
+function loadReflections() { return JSON.parse(localStorage.getItem(REFL_KEY) || '[]'); }
+function saveReflections(r){ localStorage.setItem(REFL_KEY, JSON.stringify(r)); }
+
+// ─── CALCULATIONS ─────────────────────────────────────────────────────────────
+function calcMetrics(goal, logs) {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const start = new Date(goal.startDate); start.setHours(0,0,0,0);
+  const end   = new Date(goal.endDate);   end.setHours(0,0,0,0);
+  const duration = Math.max(1, Math.ceil((end - start) / 86400000));
+  const elapsed  = Math.max(0, Math.ceil((today - start) / 86400000));
+
+  const goalLogs = logs[goal.id] || [];
+  const totalCompleted = goalLogs.reduce((s, l) => s + l.value, 0);
+
+  const expectedProgress = Math.min(100, (elapsed / duration) * 100);
+  const actualProgress   = Math.min(100, (totalCompleted / goal.targetValue) * 100);
+  const gap = actualProgress - expectedProgress;
+
+  let zone = 'safe';
+  if (gap < -15) zone = 'danger';
+  else if (gap < 0) zone = 'warning';
+
+  // Weekly consistency
+  const last7 = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const ds = d.toISOString().split('T')[0];
+    last7.push(ds);
+  }
+  const activeDays = last7.filter(ds => goalLogs.some(l => l.date === ds && l.value > 0)).length;
+  const consistency = Math.round((activeDays / 7) * 100);
+
+  // Days remaining
+  const daysRemaining = Math.max(0, Math.ceil((end - today) / 86400000));
+  const remaining = Math.max(0, goal.targetValue - totalCompleted);
+  const requiredDaily = daysRemaining > 0 ? (remaining / daysRemaining).toFixed(1) : 0;
+
+  // Streak
+  let streak = 0;
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const ds = d.toISOString().split('T')[0];
+    if (goalLogs.some(l => l.date === ds && l.value > 0)) streak++;
+    else break;
+  }
+
+  return { totalCompleted, expectedProgress, actualProgress, gap, zone, consistency, daysRemaining, requiredDaily, streak, duration, elapsed };
+}
+
+function calcOverallScore(goals, logs) {
+  if (!goals.length) return 0;
+  let totalScore = 0;
+  goals.forEach(g => {
+    const m = calcMetrics(g, logs);
+    const completionScore = m.actualProgress;
+    const consistencyScore = m.consistency;
+    const streakFactor = Math.min(100, m.streak * 5);
+    const priorityWeight = g.priority === 'HIGH' ? 1.2 : g.priority === 'MEDIUM' ? 1.0 : 0.8;
+    const score = (0.4 * completionScore + 0.3 * consistencyScore + 0.2 * streakFactor + 0.1 * m.actualProgress) * priorityWeight;
+    totalScore += score;
+  });
+  return Math.min(100, Math.round(totalScore / goals.length));
+}
+
+// ─── ALERTS ───────────────────────────────────────────────────────────────────
+function generateAlerts(goals, logs) {
+  const alerts = [];
+  goals.forEach(g => {
+    const m = calcMetrics(g, logs);
+    if (m.gap < -15) alerts.push({ type: 'danger', msg: `⚠️ "${g.title}" is ${Math.abs(Math.round(m.gap))}% behind schedule.` });
+    else if (m.gap < 0) alerts.push({ type: 'warning', msg: `🔔 "${g.title}" is ${Math.abs(Math.round(m.gap))}% behind expected progress.` });
+    if (m.consistency < 50) alerts.push({ type: 'danger', msg: `📉 "${g.title}" weekly consistency dropped below 50% (${m.consistency}%).` });
+    else if (m.consistency < 70) alerts.push({ type: 'warning', msg: `📊 "${g.title}" consistency is low at ${m.consistency}%.` });
+    if (m.daysRemaining <= 3 && m.actualProgress < 90) alerts.push({ type: 'danger', msg: `⏰ "${g.title}" has only ${m.daysRemaining} days left!` });
+  });
+  return alerts;
+}
+
+// ─── HEATMAP ──────────────────────────────────────────────────────────────────
+function buildHeatmap(logs) {
+  const grid = document.getElementById('heatmap-grid');
+  grid.innerHTML = '';
+  const today = new Date(); today.setHours(0,0,0,0);
+  const allLogs = logs;
+  const dateCounts = {};
+  Object.values(allLogs).forEach(goalLogs => {
+    goalLogs.forEach(l => { dateCounts[l.date] = (dateCounts[l.date] || 0) + l.value; });
+  });
+  for (let i = 364; i >= 0; i--) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const ds = d.toISOString().split('T')[0];
+    const count = dateCounts[ds] || 0;
+    const cell = document.createElement('div');
+    cell.className = 'heatmap-cell';
+    if (count > 0 && count <= 2) cell.classList.add('heat-1');
+    else if (count > 2 && count <= 5) cell.classList.add('heat-2');
+    else if (count > 5 && count <= 10) cell.classList.add('heat-3');
+    else if (count > 10) cell.classList.add('heat-4');
+    cell.title = `${ds}: ${count > 0 ? count.toFixed(1) + ' units' : 'No activity'}`;
+    grid.appendChild(cell);
+  }
+}
+
+// ─── RENDER ───────────────────────────────────────────────────────────────────
+function render() {
+  const goals = loadGoals();
+  const logs  = loadLogs();
+  const grid  = document.getElementById('goals-grid');
+  const score = calcOverallScore(goals, logs);
+
+  // Score banner
+  document.getElementById('overall-score').textContent = score;
+  const bandEl = document.getElementById('score-band');
+  const headline = document.getElementById('score-headline');
+  const subtext  = document.getElementById('score-subtext');
+  if (score >= 80) { bandEl.textContent = '🏆 Excellent'; bandEl.className = 'score-band band-excellent'; headline.textContent = 'Excellent Performance!'; }
+  else if (score >= 60) { bandEl.textContent = '✅ Stable'; bandEl.className = 'score-band band-stable'; headline.textContent = 'Stable Progress'; }
+  else if (score >= 40) { bandEl.textContent = '⚠️ At Risk'; bandEl.className = 'score-band band-at-risk'; headline.textContent = 'At Risk – Take Action'; }
+  else if (goals.length) { bandEl.textContent = '🚨 Critical'; bandEl.className = 'score-band band-critical'; headline.textContent = 'Critical – Immediate Attention Needed'; }
+  else { bandEl.textContent = '—'; headline.textContent = 'No goals yet'; }
+  subtext.textContent = goals.length ? `Tracking ${goals.length} goal${goals.length > 1 ? 's' : ''} · Overall score: ${score}/100` : 'Add your first goal to start tracking performance.';
+
+  // Alerts
+  const alertsEl = document.getElementById('alerts-section');
+  const alerts = generateAlerts(goals, logs);
+  alertsEl.innerHTML = alerts.map(a =>
+    `<div class="alert-item alert-${a.type}">${a.msg}</div>`
+  ).join('');
+
+  // Heatmap
+  buildHeatmap(logs);
+
+  // Goal count
+  document.getElementById('goal-count').textContent = `${goals.length} goal${goals.length !== 1 ? 's' : ''}`;
+
+  // Goals grid
+  if (!goals.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🎯</div><h3>No goals yet</h3><p>Create your first goal using the form on the left.</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = goals.map(g => {
+    const m = calcMetrics(g, logs);
+    const fillClass = `fill-${m.zone}`;
+    const zoneIcon = m.zone === 'safe' ? '✅' : m.zone === 'warning' ? '⚠️' : '🚨';
+    const gapText = m.gap >= 0 ? `+${Math.round(m.gap)}%` : `${Math.round(m.gap)}%`;
+    const gapColor = m.zone === 'safe' ? 'var(--safe)' : m.zone === 'warning' ? 'var(--warning)' : 'var(--danger)';
+    const today = new Date().toISOString().split('T')[0];
+    return `
+    <div class="goal-card ${m.zone}" id="card-${g.id}">
+      <button class="delete-btn" onclick="deleteGoal('${g.id}')" title="Delete goal">✕</button>
+      <div class="goal-header">
+        <div>
+          <div class="goal-title">${g.title}</div>
+          <div class="goal-meta">${g.category} · ${g.priority} · ${g.unit}</div>
+        </div>
+        <div class="zone-badge zone-${m.zone}">${zoneIcon} ${m.zone.charAt(0).toUpperCase()+m.zone.slice(1)}</div>
+      </div>
+      <div class="progress-section">
+        <div class="progress-row">
+          <span>Progress</span>
+          <span>${m.totalCompleted.toFixed(1)} / ${g.targetValue} ${g.unit}</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill ${fillClass}" style="width:${m.actualProgress}%"></div>
+        </div>
+        <div class="expected-line-row">
+          <span>Expected: ${Math.round(m.expectedProgress)}%</span>
+          <span style="color:${gapColor};font-weight:700;">Gap: ${gapText}</span>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-value">${Math.round(m.actualProgress)}%</div>
+          <div class="stat-label">Actual</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" style="color:${m.consistency >= 70 ? 'var(--safe)' : m.consistency >= 50 ? 'var(--warning)' : 'var(--danger)'}">${m.consistency}%</div>
+          <div class="stat-label">Consistency</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value">${m.daysRemaining}d</div>
+          <div class="stat-label">Remaining</div>
+        </div>
+      </div>
+      ${m.daysRemaining > 0 && m.actualProgress < 100 ? `<div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.75rem;padding:0.5rem;background:var(--surface2);border-radius:6px;">📌 Need <strong style="color:var(--text)">${m.requiredDaily} ${g.unit}/day</strong> to stay on track · 🔥 Streak: ${m.streak} days</div>` : ''}
+      <div class="log-form">
+        <div class="form-group">
+          <label>Amount</label>
+          <input type="number" id="log-val-${g.id}" placeholder="0" step="any" min="0" />
+        </div>
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="log-date-${g.id}" value="${today}" />
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="logProgress('${g.id}')" style="margin-bottom:0;white-space:nowrap;">Log ↑</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  renderAnalytics(goals, logs, score);
+  renderReflections();
+}
+
+// ─── ANALYTICS ────────────────────────────────────────────────────────────────
+function renderAnalytics(goals, logs, score) {
+  const zones = { safe: 0, warning: 0, danger: 0 };
+  let totalConsistency = 0;
+  goals.forEach(g => {
+    const m = calcMetrics(g, logs);
+    zones[m.zone]++;
+    totalConsistency += m.consistency;
+  });
+  document.getElementById('a-total').textContent = goals.length;
+  document.getElementById('a-safe').textContent = zones.safe;
+  document.getElementById('a-warning').textContent = zones.warning;
+  document.getElementById('a-danger').textContent = zones.danger;
+  document.getElementById('a-consistency').textContent = goals.length ? Math.round(totalConsistency / goals.length) + '%' : '0%';
+  document.getElementById('a-score').textContent = score;
+
+  // Bar chart
+  const container = document.getElementById('bar-chart-container');
+  if (!goals.length) { container.innerHTML = '<p style="color:var(--text-muted);font-size:0.875rem;">No goals to display.</p>'; return; }
+  const maxPct = 100;
+  container.innerHTML = `
+    <div style="display:flex;gap:8px;align-items:flex-end;height:120px;">
+      ${goals.map(g => {
+        const m = calcMetrics(g, logs);
+        const color = m.zone === 'safe' ? 'var(--safe)' : m.zone === 'warning' ? 'var(--warning)' : 'var(--danger)';
+        const h = Math.max(4, (m.actualProgress / maxPct) * 100);
+        const eh = Math.max(4, (m.expectedProgress / maxPct) * 100);
+        return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
+          <div style="font-size:0.65rem;color:var(--text-muted);">${Math.round(m.actualProgress)}%</div>
+          <div style="width:100%;display:flex;gap:2px;align-items:flex-end;height:100px;">
+            <div style="flex:1;background:${color};border-radius:4px 4px 0 0;height:${h}px;opacity:0.9;"></div>
+            <div style="flex:1;background:var(--surface3);border-radius:4px 4px 0 0;height:${eh}px;border:1px dashed var(--border);"></div>
+          </div>
+          <div style="font-size:0.6rem;color:var(--text-dim);text-align:center;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${g.title}</div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div style="display:flex;gap:1rem;margin-top:0.75rem;font-size:0.7rem;color:var(--text-muted);">
+      <span>■ Actual Progress</span>
+      <span style="opacity:0.5;">■ Expected Progress</span>
+    </div>`;
+}
+
+// ─── REFLECTIONS ──────────────────────────────────────────────────────────────
+function renderReflections() {
+  const refs = loadReflections();
+  const el = document.getElementById('reflection-history');
+  if (!refs.length) { el.innerHTML = ''; return; }
+  el.innerHTML = `<h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;">Past Reflections</h3>` +
+    refs.slice().reverse().map(r => `
+      <div class="reflection-entry">
+        <div class="reflection-date">${new Date(r.date).toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' })}</div>
+        ${r.worked ? `<p style="font-size:0.8rem;margin-bottom:0.5rem;"><strong>✅ Worked:</strong> ${r.worked}</p>` : ''}
+        ${r.notwork ? `<p style="font-size:0.8rem;margin-bottom:0.5rem;"><strong>❌ Didn't work:</strong> ${r.notwork}</p>` : ''}
+        ${r.distraction ? `<p style="font-size:0.8rem;margin-bottom:0.5rem;"><strong>📵 Distraction:</strong> ${r.distraction}</p>` : ''}
+        ${r.strategy ? `<p style="font-size:0.8rem;"><strong>🔄 Strategy:</strong> ${r.strategy}</p>` : ''}
+      </div>`).join('');
+}
+
+// ─── ACTIONS ──────────────────────────────────────────────────────────────────
+function addGoal(e) {
+  e.preventDefault();
+  const goals = loadGoals();
+  const goal = {
+    id: Date.now().toString(),
+    title: document.getElementById('f-title').value.trim(),
+    category: document.getElementById('f-category').value,
+    priority: document.getElementById('f-priority').value,
+    targetValue: parseFloat(document.getElementById('f-target').value),
+    unit: document.getElementById('f-unit').value.trim(),
+    startDate: document.getElementById('f-start').value,
+    endDate: document.getElementById('f-end').value,
+    createdAt: new Date().toISOString()
+  };
+  goals.push(goal);
+  saveGoals(goals);
+  document.getElementById('goal-form').reset();
+  document.getElementById('f-start').value = new Date().toISOString().split('T')[0];
+  render();
+}
+
+function logProgress(goalId) {
+  const valEl  = document.getElementById(`log-val-${goalId}`);
+  const dateEl = document.getElementById(`log-date-${goalId}`);
+  const value  = parseFloat(valEl.value);
+  const date   = dateEl.value;
+  if (!value || value <= 0 || !date) return;
+  const logs = loadLogs();
+  if (!logs[goalId]) logs[goalId] = [];
+  logs[goalId].push({ value, date, id: Date.now().toString() });
+  saveLogs(logs);
+  valEl.value = '';
+  render();
+}
+
+function deleteGoal(goalId) {
+  if (!confirm('Delete this goal and all its logs?')) return;
+  const goals = loadGoals().filter(g => g.id !== goalId);
+  const logs  = loadLogs();
+  delete logs[goalId];
+  saveGoals(goals);
+  saveLogs(logs);
+  render();
+}
+
+function saveReflection() {
+  const refs = loadReflections();
+  refs.push({
+    date: new Date().toISOString(),
+    worked: document.getElementById('r-worked').value.trim(),
+    notwork: document.getElementById('r-notwork').value.trim(),
+    distraction: document.getElementById('r-distraction').value.trim(),
+    strategy: document.getElementById('r-strategy').value.trim()
+  });
+  saveReflections(refs);
+  document.getElementById('r-worked').value = '';
+  document.getElementById('r-notwork').value = '';
+  document.getElementById('r-distraction').value = '';
+  document.getElementById('r-strategy').value = '';
+  renderReflections();
+  alert('Reflection saved! 🎉');
+}
+
+function showTab(name) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById(`tab-${name}`).classList.add('active');
+  event.target.classList.add('active');
+  if (name === 'analytics') { const g = loadGoals(); const l = loadLogs(); renderAnalytics(g, l, calcOverallScore(g, l)); }
+  if (name === 'reflection') renderReflections();
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+document.getElementById('f-start').value = new Date().toISOString().split('T')[0];
+render();
+</script>
+</body>
+</html>

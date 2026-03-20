@@ -1,0 +1,258 @@
+﻿Γû▓ Next.js 16.1.6 (Turbopack)
+
+  Creating an optimized production build ...
+node.exe : 
+At line:1 char:1
++ & "D:\Nodejs/node.
+exe" "D:\Nodejs/node
+_modules/npm/bin/npx
+-cli.js" ne ...
++ ~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~
+    + CategoryInfo  
+            : NotS  
+  pecified: (:Str   
+ ing) [], Remote    
+Exception
+    + FullyQualifie 
+   dErrorId : Nati  
+  veCommandError
+ 
+> Build error 
+occurred
+Error: Turbopack 
+build failed with 2 
+errors:
+./app/components/Hab
+itForm.tsx:3:1
+Module not found: 
+Can't resolve 
+'@/app/actions'
+[0m [90m 1 |[39m 
+[32m'use client'[3
+9m[33m;[39m
+ [90m 2 |[39m
+[31m[1m>[22m[39m
+[90m 3 |[39m 
+[36mimport[39m { 
+createHabit } 
+[36mfrom[39m [32m
+'@/app/actions'[39m
+[33m;[39m
+ [90m   |[39m [31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m
+ [90m 4 |[39m 
+[36mimport[39m { 
+useRef } 
+[36mfrom[39m [32m
+'react'[39m[33m;[
+39m
+ [90m 5 |[39m 
+[36mimport[39m 
+styles 
+[36mfrom[39m [32m
+'./GoalForm.module.c
+ss'[39m[33m;[39m
+ [90m 6 |[39m[0m
+
+Import map: aliased 
+to relative 
+'./app/app/actions' 
+inside of [project]/
+
+
+Import trace:
+  Server Component:
+    ./app/components
+/HabitForm.tsx
+    ./app/page.tsx
+
+https://nextjs.org/d
+ocs/messages/module-
+not-found
+
+
+./app/components/Log
+Progress.tsx:3:1
+Module not found: 
+Can't resolve 
+'@/app/actions'
+[0m [90m 1 |[39m 
+[32m'use client'[3
+9m[33m;[39m
+ [90m 2 |[39m
+[31m[1m>[22m[39m
+[90m 3 |[39m 
+[36mimport[39m { 
+logHabitProgress } 
+[36mfrom[39m [32m
+'@/app/actions'[39m
+[33m;[39m
+ [90m   |[39m [31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m[31
+m[1m^[22m[39m
+ [90m 4 |[39m 
+[36mimport[39m { 
+useRef[33m,[39m 
+useState } 
+[36mfrom[39m [32m
+'react'[39m[33m;[
+39m
+ [90m 5 |[39m 
+[36mimport[39m 
+styles 
+[36mfrom[39m [32m
+'./GoalForm.module.c
+ss'[39m[33m;[39m
+ [90m 6 |[39m[0m
+
+Import map: aliased 
+to relative 
+'./app/app/actions' 
+inside of [project]/
+
+
+Import traces:
+  Client Component 
+Browser:
+    ./app/components
+/LogProgress.tsx 
+[Client Component 
+Browser]
+    ./app/components
+/HabitCard.tsx 
+[Client Component 
+Browser]
+    ./app/components
+/HabitCard.tsx 
+[Server Component]
+    ./app/page.tsx 
+[Server Component]
+
+  Client Component 
+SSR:
+    ./app/components
+/LogProgress.tsx 
+[Client Component 
+SSR]
+    ./app/components
+/HabitCard.tsx 
+[Client Component 
+SSR]
+    ./app/components
+/HabitCard.tsx 
+[Server Component]
+    ./app/page.tsx 
+[Server Component]
+
+https://nextjs.org/d
+ocs/messages/module-
+not-found
+
+
+    at <unknown> (./
+app/components/Habit
+Form.tsx:3:1)
+    at <unknown> (ht
+tps://nextjs.org/doc
+s/messages/module-no
+t-found)
+    at <unknown> (./
+app/components/LogPr
+ogress.tsx:3:1)
+    at <unknown> (ht
+tps://nextjs.org/doc
+s/messages/module-no
+t-found)

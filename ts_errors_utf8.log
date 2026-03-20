@@ -1,0 +1,4 @@
+﻿app/actions.ts(3,10): error TS2305: Module '"@prisma/client"' has no exported member 'PrismaClient'.
+app/actions.ts(95,22): error TS7006: Parameter 'habit' implicitly has an 'any' type.
+app/actions.ts(96,43): error TS7006: Parameter 'sum' implicitly has an 'any' type.
+app/actions.ts(96,48): error TS7006: Parameter 'log' implicitly has an 'any' type.

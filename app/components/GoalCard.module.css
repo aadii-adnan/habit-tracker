@@ -1,0 +1,111 @@
+/* GoalCard.module.css */
+.card {
+  background-color: #111111;
+  padding: 1.5rem;
+  border-radius: 20px;
+  border: 1px solid #333333;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  margin-bottom: 1.5rem;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  border-color: #444444;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0.75rem;
+}
+
+.title {
+  font-weight: 800;
+  font-size: 1.35rem;
+  margin: 0;
+  color: #ffffff;
+}
+
+.subtitle {
+  font-size: 0.875rem;
+  color: #888888;
+  margin: 0;
+  margin-top: 0.25rem;
+}
+
+.badge {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background-color: #1a1a1a;
+  border: 1px solid #bd00ff;
+  color: #bd00ff;
+  box-shadow: 0 0 8px rgba(189, 0, 255, 0.2);
+}
+
+.progressBarContainer {
+  margin-top: 1.5rem;
+}
+
+.progressLabel {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: #a3a3a3;
+}
+
+.progressBar {
+  height: 14px;
+  background-color: #1a1a1a;
+  border-radius: 9999px;
+  overflow: hidden;
+  border: 1px solid #333333;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #00e5ff, #bd00ff);
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+  transition: width 0.5s ease-in-out;
+}
+
+.stats {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-top: 0.75rem;
+  color: #777777;
+}
+
+.consistency {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 1rem;
+  font-weight: 700;
+  margin-top: 1.5rem;
+  color: #ffffff;
+}
+
+/* Zone colors */
+.safe { color: #00f5d4; }
+.safeFill { background: linear-gradient(90deg, #00f5d4, #00e5ff); }
+.safeText { color: #00f5d4; text-shadow: 0 0 8px rgba(0, 245, 212, 0.4); }
+
+.warning { color: #ff9e00; }
+.warningFill { background: linear-gradient(90deg, #ff9e00, #ff5400); }
+.warningText { color: #ff9e00; text-shadow: 0 0 8px rgba(255, 158, 0, 0.4); }
+
+.danger { color: #ff0054; }
+.dangerFill { background: linear-gradient(90deg, #ff0054, #9e0059); }
+.dangerText { color: #ff0054; text-shadow: 0 0 8px rgba(255, 0, 84, 0.4); }
